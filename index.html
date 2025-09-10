@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html b:css='false' b:scss='false' lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta content='width=device-width, initial-scale=1' name='viewport'/>
+  <title>এখানে আপনার এপ্সের নাম দিবেন</title>
+
+  <style>
+    :root{
+      --bg:#0f1216; --card:#171b21; --text:#e9eef7; --muted:#a6adbb;
+      --primary:#22c55e; --teal:#2dd4bf; --accent:#0ea5e9;
+      --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Arial;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .app{min-height:100dvh; display:grid; grid-template-rows:auto 1fr auto}
+
+    /* Header */
+    .topbar{
+      position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px;
+      padding:14px 16px; background:rgba(15,18,22,.85); backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.07)
+    }
+    .logo{
+      width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+      background:linear-gradient(135deg,#34d399,#22c55e); color:#07140b; font-weight:800
+    }
+    .title{font-weight:800; letter-spacing:.2px}
+    .pill{margin-left:8px;padding:4px 9px;border-radius:999px; background:var(--accent); color:#001018; font-weight:800; font-size:12px}
+    .icons{margin-left:auto; display:flex; gap:12px; font-size:20px}
+
+    /* Content */
+    .content{padding:16px 16px 160px}
+    .card{
+      background:var(--card); border:1px solid rgba(255,255,255,.07);
+      border-radius:var(--radius); box-shadow:var(--shadow);
+      padding:16px; margin-bottom:14px
+    }
+    .row{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .muted{color:var(--muted); font-size:14px}
+    .balance{font-size:34px; font-weight:900}
+    .btn{
+      appearance:none; border:none; cursor:pointer; border-radius:12px;
+      padding:12px 16px; font-weight:800; font-size:14px;
+      transition:.15s transform ease
+    }
+    .btn:active{transform:scale(.98)}
+    .btn-primary{background:#fff; color:#0b0f14}
+    .btn-ghost{background:transparent; border:1px solid rgba(255,255,255,.15); color:var(--text)}
+    .btn-success{background:var(--primary); color:#06140c}
+
+    .status{display:inline-flex; align-items:center; gap:6px; padding:6px 10px;
+      border-radius:999px; background:rgba(45,212,191,.18); color:#a7f3d0;
+      border:1px solid rgba(45,212,191,.35); font-weight:800; font-size:12px}
+    .status-dot{width:8px;height:8px;border-radius:50%; background:#2dd4bf}
+    .tag{background:rgba(255,255,255,.07); color:var(--muted); font-size:12px; padding:4px 8px; border-radius:999px}
+    .sp-12{height:12px}
+
+    /* Pages */
+    .page{display:none}
+    .page.active{display:block}
+
+    /* Withdraw grid */
+    .withdraw-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px}
+    @media(min-width:480px){.withdraw-grid{grid-template-columns:repeat(3,1fr)}}
+    .wbtn{padding:10px 12px; border-radius:10px; font-weight:800; border:none; cursor:pointer}
+    .wbtn.bkash{background:#e11d48; color:#fff}
+    .wbtn.nagad{background:#f59e0b; color:#1a1304}
+    .wbtn.binance{background:#f59e0b; color:#0a0a0a}
+    .wbtn.payeer{background:#3b82f6; color:#fff}
+    .wbtn.epay{background:#6366f1; color:#fff}
+    .wbtn.paypal{background:#0ea5e9; color:#001018}
+    .wbtn.gpay{background:#22c55e; color:#06140c}
+    .wbtn.enaire{background:#10b981; color:#fff}
+    .wbtn.ghana{background:#9333ea; color:#fff}
+    .wbtn.active{outline:2px solid rgba(255,255,255,.7)}
+    input.input{
+      width:100%; border:1px solid rgba(255,255,255,.15);
+      background:rgba(255,255,255,.03); color:var(--text);
+      padding:12px 14px; border-radius:10px; font-weight:700
+    }
+
+    /* Bottom nav */
+    .nav{position:sticky; bottom:0; z-index:10; background:rgba(15,18,22,.92); border-top:1px solid rgba(255,255,255,.07); backdrop-filter:blur(10px)}
+    .nav-grid{display:grid; grid-template-columns:repeat(4,1fr)}
+    .nav-btn{appearance:none; background:transparent; border:none; color:var(--muted); padding:10px 4px 12px; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:800; font-size:12px}
+    .nav-btn.active{color:var(--text)}
+    .nav-btn svg{width:22px;height:22px;opacity:.9}
+    .nav-dot{width:6px;height:6px;border-radius:999px;background:var(--primary);opacity:0;transition:.2s}
+    .nav-btn.active .nav-dot{opacity:1}
+
+    /* Centered Show Ads section */
+    .show-ads-wrap{
+      position:fixed; left:0; right:0; bottom:96px; z-index:30;
+      display:flex; justify-content:center; pointer-events:none;
+    }
+    .show-ads-inner{
+      pointer-events:auto; background:transparent; text-align:center;
+    }
+    .hint{font-size:12px; color:var(--muted); text-align:center; margin-top:8px}
+
+    /* Glassmorphism Ads button */
+    .ads-btn {
+      --g1: rgba(255,255,255,0.08);
+      --g2: rgba(255,255,255,0.03);
+      display:inline-flex; align-items:center; gap:10px; justify-content:center;
+      padding:14px 28px; border-radius:14px; font-weight:900;
+      background: linear-gradient(180deg, var(--g1), var(--g2));
+      border: 1px solid rgba(255,255,255,0.06);
+      color: #e9eef7; cursor:pointer; font-size:15px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      backdrop-filter: blur(8px) saturate(1.2);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .ads-btn:hover { transform: translateY(-4px); box-shadow: 0 14px 40px rgba(2,6,23,0.7); }
+    .ads-btn .pulse {
+      width:12px; height:12px; border-radius:50%; background:linear-gradient(90deg,var(--teal),var(--primary));
+      box-shadow: 0 0 18px rgba(34,197,94,0.9);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%{transform:scale(.9);opacity:1} 70%{transform:scale(1.6);opacity:.35} 100%{transform:scale(.9);opacity:1} }
+
+    /* Popup for 6th ad */
+    .ad-popup {
+      position: fixed; inset: 0; display:none; z-index:60;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);
+      align-items:center; justify-content:center;
+    }
+    .ad-popup .box {
+      width:92%; max-width:420px; background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius:14px; padding:18px; border:1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6); color:var(--text);
+    }
+    .ad-popup h3 { margin:0 0 8px 0; font-size:18px; }
+    .ad-popup p { margin:6px 0; color:var(--muted); font-size:14px; }
+    .ad-popup .count { font-weight:900; font-size:20px; margin-top:8px; }
+    .ad-popup .controls { display:flex; gap:8px; margin-top:12px; }
+    .ad-popup .controls button { flex:1; padding:10px 12px; border-radius:10px; border:none; cursor:pointer; font-weight:800 }
+    .ad-popup .btn-primary { background:#fff; color:#0b0f14 }
+    .ad-popup .btn-ghost { background:transparent; border:1px solid rgba(255,255,255,0.08); color:var(--text) }
+    .ad-popup .btn-accent { background:linear-gradient(90deg,var(--teal),var(--primary)); color:#001018 }
+    .small-muted { color:var(--muted); font-size:13px }
+
+    @media(min-width:540px){
+      .content{padding:24px 24px 200px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="logo">¢</div>
+      <div class="title">এখানে আপনার এপ্সের নাম দিবেন</div>
+      <span class="pill" id="levelPill">1</span>
+      <div class="icons"><span>🔔</span><span>👤</span></div>
+    </header>
+
+    <!-- Pages -->
+    <main class="content">
+      <!-- HOME -->
+      <section class="page active" id="page-home">
+        <div class="card">
+          <div class="muted">Your Balance</div>
+          <div class="row">
+            <div class="balance" id="balanceText">$0.00</div>
+            <button class="btn btn-primary" id="withdrawBtn">Withdraw</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div style="font-weight:800;">Telegram Bot</div>
+              <div class="muted">Connect to our Telegram bot for rewards & notifications!</div>
+            </div>
+            <span class="status"><span class="status-dot"></span>Connected</span>
+          </div>
+          <div class="sp-12"></div>
+          <a href="https://t.me/Growearnv3_bot/app" target="_blank" rel="noopener">
+            <button class="btn btn-success" style="width:100%">Open Bot</button>
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div style="font-weight:800;">Daily Login Bonus</div>
+              <div class="muted">Login daily to get increasing rewards!</div>
+            </div>
+            <span class="tag" id="streakTag">1 day</span>
+          </div>
+          <div class="sp-12"></div>
+          <button class="btn btn-success" id="claimBtn" style="width:100%">Claimed Today</button>
+        </div>
+      </section>
+
+      <!-- WALLET -->
+      <section class="page" id="page-wallet">
+        <div class="card">
+          <div class="row">
+            <div style="font-weight:800;">Wallet</div>
+          </div>
+          <div class="sp-12"></div>
+
+          <div class="muted">• Balance: <strong id="walletBalance">$0.00</strong></div>
+          <div class="muted" style="color:#22c55e; font-weight:800;">Minimum Withdraw: $10</div>
+          <div class="sp-12"></div>
+
+          <div class="withdraw-grid" id="withdrawGrid">
+            <button class="wbtn bkash"   data-method="Bkash">Bkash</button>
+            <button class="wbtn nagad"   data-method="Nagad">Nagad</button>
+            <button class="wbtn binance" data-method="Binance UID">Binance UID</button>
+            <button class="wbtn payeer"  data-method="Payeer">Payeer</button>
+            <button class="wbtn epay"    data-method="Epay">Epay</button>
+            <button class="wbtn paypal"  data-method="PayPal">PayPal</button>
+            <button class="wbtn gpay"    data-method="Google Pay">Google Pay</button>
+            <button class="wbtn enaire"  data-method="E Naira">E Naira</button>
+            <button class="wbtn ghana"   data-method="Ghana Pay">Ghana Pay</button>
+          </div>
+
+          <div class="sp-12"></div>
+
+          <!-- Dynamic Withdraw Form -->
+          <div id="withdrawForm" style="display:none;">
+            <div class="muted">Withdraw Account</div>
+            <input type="text" id="withdrawAccount" class="input" placeholder="Enter your account / UID" />
+            <div class="sp-12"></div>
+
+            <div class="muted">Withdraw Amount</div>
+            <input type="number" id="withdrawAmount" class="input" placeholder="Enter amount (USD)" />
+            <div class="sp-12"></div>
+
+            <button class="btn btn-success" id="withdrawNowBtn" style="width:100%">Withdraw Now</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- REFER -->
+      <section class="page" id="page-refer">
+        <div class="card">
+          <div class="row"><div style="font-weight:800;">Refer & Earn</div><div class="tag">Share</div></div>
+          <div class="sp-12"></div>
+
+          <div class="muted" id="referDesc">
+            <div>Send your friend an invitation link and earn $1!</div>
+            <div class="sp-12"></div>
+            <div><strong>Condition:</strong> Bonus unlocks only after your friend completes a <strong>$10 withdrawal</strong>.</div>
+            <div>So don’t wait — start now!</div>
+          </div>
+
+          <div class="sp-12"></div>
+          <div class="muted">Your link:</div>
+          <div class="sp-12"></div>
+
+          <div class="row">
+            <input id="referLink" class="input" readonly value="https://t.me/Growearnv3_bot/app" />
+            <button class="btn btn-primary" id="copyRefer">Copy</button>
+          </div>
+
+          <div class="sp-12"></div>
+          <div class="row">
+            <span class="tag" id="refStatus">Bonus: Locked</span>
+            <button class="btn btn-success" id="claimReferralBtn" title="Claim $1 when eligible" disabled>Claim $1</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="page" id="page-profile">
+        <div class="card">
+          <div class="row"><div style="font-weight:800;">Profile</div><div class="tag">User</div></div>
+          <div class="sp-12"></div>
+
+          <button class="btn btn-primary" style="width:100%" id="profileNameBtn">Name: Guest</button>
+          <div class="sp-12"></div>
+          <button class="btn btn-primary" style="width:100%" id="profileUserBtn">Username: @guest</button>
+          <div class="sp-12"></div>
+          <button class="btn btn-primary" style="width:100%" id="profileCountryBtn">Country: Bangladesh</button>
+
+          <div class="sp-12"></div>
+          <button class="btn btn-primary" style="width:100%" id="profileReferralBtn">Total Referrals: 0</button>
+
+          <div class="sp-12"></div>
+          <div class="muted" id="profileId" style="display:none">User ID: 0</div>
+
+          <div class="sp-12"></div>
+          <button class="btn btn-ghost" id="logoutBtn">Logout</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="nav">
+      <div class="nav-grid">
+        <button class="nav-btn active" data-target="home" aria-label="Home">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h2v8a1 1 0 0 0 1 1h5v-6h2v6h5a1 1 0 0 0 1-1v-8h2L12 3z"/></svg>
+          <span>Home</span>
+          <span class="nav-dot"></span>
+        </button>
+        <button class="nav-btn" data-target="wallet" aria-label="Wallet">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 7a3 3 0 0 1 3-3h12a2 2 0 1 1 0 4H5a1 1 0 0 0-1 1v7a3 3 0 0 0 3 3h13v-6h-4a3 3 0 1 1 0-6H5a3 3 0 0 0-3 3V7z"/></svg>
+          <span>Wallet</span>
+          <span class="nav-dot"></span>
+        </button>
+        <button class="nav-btn" data-target="refer" aria-label="Refer">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm-7 9a7 7 0 0 1 14 0Z"/></svg>
+          <span>Refer</span>
+          <span class="nav-dot"></span>
+        </button>
+        <button class="nav-btn" data-target="profile" aria-label="Profile">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 1 1-5 5 5 5 0 0 1 5-5Zm0 12a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9Z"/></svg>
+          <span>Profile</span>
+          <span class="nav-dot"></span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Centered Show Ads -->
+  <div class="show-ads-wrap">
+    <div class="show-ads-inner">
+      <button class="ads-btn" id="showAdBtn" aria-label="Show Ad">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>ADS VIEW</span>
+      </button>
+      
+    </div>
+  </div>
+
+  <!-- Monetag SDK Removed -->
+  <script src='//libtl.com/sdk.js' data-zone='9853823' data-sdk='show_9853823'></script>
+  <!-- Telegram WebApp JS -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <script>
+    // ===== Config =====
+    const AD_EARN_PER_VIEW = 0.02;    // $0.02 per ad
+    const AD_COOLDOWN_MS   = 15000;
+
+    // Telegram Bot (Admin Notify) (unchanged)
+    const TG_BOT_TOKEN = "7509014885:AAEOaKTIIdfFlve9vGv-49gPVgWzg7nUi-Y";
+    const ADMIN_CHAT_ID = "5817975062";
+    const TG_API = `https://api.telegram.org/bot${TG_BOT_TOKEN}`;
+
+    // ===== Persist helpers =====
+    const storeKey = 'ge_v3_state';
+    const store = {
+      get(){ try{return JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{ return {} } },
+      set(v){ localStorage.setItem(storeKey, JSON.stringify(v)); }
+    };
+
+    // ===== State (loaded from storage) =====
+    const state = Object.assign({
+      balance: 0,
+      streak: 1,
+      totalWithdrawn: 0,
+      referral: { eligibleForReferralBonus:false, claimed:false, count:0 },
+      _lastAdCreditAt: 0,
+      _adsSinceStart: 0, // counts how many ads have been credited so far
+      user: { id: null, username: null, name: 'Guest' },
+      _joinedNotified: false
+    }, store.get());
+
+    function save(){ store.set(state); }
+    function fmt(n){ return `$${Number(n||0).toFixed(2)}`; }
+
+    // ===== Telegram helpers =====
+    async function tgSendMessage(chatId, text){
+      try{
+        const res = await fetch(`${TG_API}/sendMessage`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' })
+        });
+        return await res.json();
+      }catch(e){ console.warn('TG send fail', e); }
+    }
+
+    // ===== Render =====
+    function render(){
+      const bal = document.getElementById('balanceText');
+      const wbal = document.getElementById('walletBalance');
+      const streak = document.getElementById('streakTag');
+      const refStatus = document.getElementById('refStatus');
+      const claimBtn = document.getElementById('claimReferralBtn');
+      const referLink = document.getElementById('referLink');
+      const refCountBtn = document.getElementById('profileReferralBtn');
+
+      if(bal)  bal.textContent = fmt(state.balance);
+      if(wbal) wbal.textContent = fmt(state.balance);
+      if(streak) streak.textContent = `${state.streak} day${state.streak>1?'s':''}`;
+      if(refCountBtn) refCountBtn.textContent = `Total Referrals: ${state.referral.count||0}`;
+
+      // referral UI
+      if(refStatus && claimBtn){
+        if(state.referral.claimed){
+          refStatus.textContent = 'Bonus: Claimed';
+          claimBtn.disabled = true;
+        }else if(state.referral.eligibleForReferralBonus){
+          refStatus.textContent = 'Bonus: Unlocked';
+          claimBtn.disabled = false;
+        }else{
+          refStatus.textContent = 'Bonus: Locked';
+          claimBtn.disabled = true;
+        }
+      }
+
+      // dynamic referral link if TG id available
+      if(referLink){
+        const id = state.user.id ? state.user.id : 'start';
+        referLink.value = `https://t.me/Growearnv3_bot/app?start=${id}`;
+      }
+    }
+    render();
+
+    // ===== Navigation =====
+    const pages = {
+      home:   document.getElementById('page-home'),
+      wallet: document.getElementById('page-wallet'),
+      refer:  document.getElementById('page-refer'),
+      profile:document.getElementById('page-profile')
+    };
+    function showPage(key){
+      Object.values(pages).forEach(p=>p.classList.remove('active'));
+      (pages[key]||pages.home).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      const btn = document.querySelector(`.nav-btn[data-target="${key}"]`);
+      if(btn) btn.classList.add('active');
+      save();
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> showPage(btn.dataset.target));
+    });
+    document.getElementById('withdrawBtn').addEventListener('click', ()=> showPage('wallet'));
+
+    // ===== Withdraw UI =====
+    const withdrawGrid = document.getElementById('withdrawGrid');
+    const withdrawForm = document.getElementById('withdrawForm');
+    withdrawGrid.querySelectorAll('.wbtn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        withdrawGrid.querySelectorAll('.wbtn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        withdrawForm.style.display = 'block';
+        document.getElementById('withdrawAccount').placeholder =
+          `Enter ${btn.dataset.method} account / UID`;
+      });
+    });
+
+    document.getElementById('withdrawNowBtn').addEventListener('click', async ()=>{
+      const active  = withdrawGrid.querySelector('.wbtn.active');
+      const method  = active ? active.dataset.method : '';
+      const account = document.getElementById('withdrawAccount').value.trim();
+      const amount  = parseFloat(document.getElementById('withdrawAmount').value);
+
+      if(!method){ alert('Please select a withdraw method.'); return; }
+      if(!account){ alert('Please enter your withdraw account/UID.'); return; }
+      if(!amount || amount < 10){ alert('Minimum withdraw is $10.'); return; }
+      if(amount > state.balance){ alert('Amount exceeds current balance.'); return; }
+
+      // Notify Admin
+      const u = state.user;
+      const msg = `💸 <b>Withdraw Request</b>\n\n` +
+                  `User: ${u.name || ''} (@${u.username || 'N/A'})\n` +
+                  `ID: ${u.id || 'N/A'}\n` +
+                  `Method: ${method}\nAccount: ${account}\nAmount: ${fmt(amount)}`;
+      tgSendMessage(ADMIN_CHAT_ID, msg);
+
+      alert(`✅ Withdraw request submitted:\nMethod: ${method}\nAccount: ${account}\nAmount: ${fmt(amount)}`);
+
+      state.balance = Math.max(0, state.balance - amount);
+      state.totalWithdrawn += amount;
+      document.getElementById('withdrawAmount').value = '';
+      render(); save();
+    });
+
+    // ===== Ad logic with 1-5 (15s) and 6th (40s + click tracking) =====
+    // We will control ad-show flow from showMonetagAd() so we can enforce the timers and click requirement.
+    // State tracks _adsSinceStart: number of ads already credited.
+    // For ad indexes where (index % 6 === 0), that's the 6th ad rule.
+
+    // Popup elements for 6th ad
+    const adPopup = document.getElementById('adPopup');
+    const sixTimerEl = document.getElementById('sixTimer');
+    const detectClickBtn = document.getElementById('detectClickBtn');
+    const confirmSixBtn = document.getElementById('confirmSixBtn');
+
+    // helper: credit ad
+    function creditAd(){
+      const now = Date.now();
+      if(now - (state._lastAdCreditAt||0) < AD_COOLDOWN_MS) {
+        // still allow but avoid double-credit quickly — we allow but update last time
+      }
+      state._lastAdCreditAt = Date.now();
+      state.balance = Number((state.balance + AD_EARN_PER_VIEW).toFixed(4));
+      state._adsSinceStart = (state._adsSinceStart || 0) + 1;
+      render(); save();
+    }
+
+    // Handler to show monetag ad (SDK)
+    async function showMonetagAd(){
+      try{
+        if(typeof window.show_9851107 === 'function'){
+          window.show_9851107();
+        }else{
+          // If SDK not loaded, still try to proceed (this is for local test/dev)
+          console.warn('Monetag show function not available');
+        }
+      }catch(e){
+        console.warn('Error calling Monetag show:', e);
+      }
+    }
+
+    // Exposed ad flow triggered by button
+    document.getElementById('showAdBtn').addEventListener('click', async ()=>{
+      const nextIndex = (state._adsSinceStart||0) + 1; // 1-based
+      const isSixth = (nextIndex % 6 === 0);
+
+      if(isSixth){
+        // 6th ad flow: must click + watch 40s
+        // show popup and open ad (so user can click it)
+        startSixthAdFlow();
+      }else{
+        // normal ad flow: require 15s view
+        startNormalAdFlow();
+      }
+    });
+
+    // NORMAL AD (1-5 etc) => 15s timer then credit
+    function startNormalAdFlow(){
+      // Show a quick notification
+      alert('Watch the ad for 15 seconds to earn $0.02. The ad will open now.');
+      // open ad (SDK)
+      showMonetagAd();
+      // credit after 15s
+      setTimeout(()=>{
+        creditAd();
+        alert('✅ Ad viewed — $0.02 credited.');
+      }, 15000);
+    }
+
+    // 6TH AD: 40s + click tracking
+    let sixCountdownTimer = null;
+    let sixSecondsLeft = 40;
+    let clickDetected = false;
+    function startSixthAdFlow(){
+      clickDetected = false;
+      sixSecondsLeft = 40;
+      sixTimerEl.textContent = sixSecondsLeft;
+      confirmSixBtn.disabled = true;
+      adPopup.style.display = 'flex';
+      adPopup.setAttribute('aria-hidden','false');
+
+      // Try to open the ad so user can click it
+      showMonetagAd();
+
+      // Start countdown
+      sixCountdownTimer = setInterval(()=>{
+        sixSecondsLeft--;
+        sixTimerEl.textContent = sixSecondsLeft;
+        if(sixSecondsLeft <= 0){
+          clearInterval(sixCountdownTimer);
+          // after 40s, enable confirm only if clickDetected OR let user press "I clicked the ad"
+          if(clickDetected){
+            confirmSixBtn.disabled = false;
+          }else{
+            // keep confirm disabled until user presses "I clicked the ad" — we allow user to indicate they clicked
+            // But do NOT enable confirm automatically (so click is required one way or another)
+            confirmSixBtn.disabled = true;
+            // give small hint
+            // (user can press 'I clicked the ad' to mark clickDetected)
+          }
+        }
+      }, 1000);
+    }
+
+    // If Monetag SDK emits a click event, we'll try to detect it.
+    // Some SDKs dispatch custom events. We'll listen to a few likely candidates,
+    // and also expose a global function to be called from Monetag callback if available.
+    function onAdClickedDetected(){
+      clickDetected = true;
+      // If time already finished, allow confirm
+      if(sixSecondsLeft <= 0){
+        confirmSixBtn.disabled = false;
+      }
+      // Provide UI feedback
+      detectClickBtn.textContent = 'Click detected ✅';
+      detectClickBtn.disabled = true;
+    }
+
+    // Manual detection button (in popup) — user can press if SDK doesn't auto-detect click
+    detectClickBtn.addEventListener('click', ()=>{
+      onAdClickedDetected();
+    });
+
+    // Confirm button — only enabled after both conditions (user clicked & 40s finished)
+    confirmSixBtn.addEventListener('click', ()=>{
+      // final guard: ensure both true
+      if(sixSecondsLeft > 0){
+        alert('Please wait until the 40-second timer completes.');
+        return;
+      }
+      if(!clickDetected){
+        alert('Please click the ad (or press "I clicked the ad") before confirming.');
+        return;
+      }
+
+      // credit and close popup
+      creditAd();
+      adPopup.style.display = 'none';
+      adPopup.setAttribute('aria-hidden','true');
+      detectClickBtn.textContent = 'I clicked the ad';
+      detectClickBtn.disabled = false;
+      confirmSixBtn.disabled = true;
+      alert('✅ 40 seconds completed and click confirmed — $0.02 credited for this ad.');
+    });
+
+    // Provide a global hook for Monetag (if their SDK supports a callback you can wire: e.g. onAdClicked)
+    // If your Monetag integration can call window.MONETAG_AD_CLICKED(), the code will detect it.
+    window.MONETAG_AD_CLICKED = function(){
+      try{ onAdClickedDetected(); }catch(e){ console.warn(e); }
+    };
+
+    // Listen for possible SDK-dispatched events (best-effort)
+    window.addEventListener('message', (ev)=>{
+      // Some ad SDKs post messages to the parent; inspect presence of 'monetag' or 'ad-click' in data
+      try{
+        const d = ev.data || '';
+        if(typeof d === 'string'){
+          if(d.toLowerCase().includes('monetag') && d.toLowerCase().includes('click')) onAdClickedDetected();
+          if(d.toLowerCase().includes('ad-click')) onAdClickedDetected();
+        }else if(d && typeof d === 'object'){
+          // common shape { type: 'ad-click', source: 'monetag' }
+          const t = (d.type||'').toString().toLowerCase();
+          if(t.includes('ad-click') || t.includes('monetag-click')) onAdClickedDetected();
+        }
+      }catch(e){}
+    });
+
+    // Some SDKs might dispatch custom DOM events — listen for generic ones too
+    document.addEventListener('monetag-ad-clicked', onAdClickedDetected);
+    document.addEventListener('ad-click', onAdClickedDetected);
+
+    // ===== Removed previous monetag-ad-viewed automatic credit listener to avoid double credits.
+    // If your SDK provides explicit events for view/click you can call the window.MONETAG_AD_CLICKED() hook above
+    // or dispatch a 'monetag-ad-clicked' event.
+
+    // ===== Copy refer link =====
+    document.getElementById('copyRefer').addEventListener('click', async ()=>{
+      const i = document.getElementById('referLink');
+      try{
+        if(navigator.clipboard && window.isSecureContext){
+          await navigator.clipboard.writeText(i.value);
+        }else{
+          i.select(); i.setSelectionRange(0, 99999);
+          document.execCommand('copy');
+        }
+        alert('Referral link copied.');
+      }catch(e){
+        alert('Copy failed. Please copy manually.');
+      }
+    });
+
+    // ===== Referral guarded claim (client-side lock) =====
+    const referralClaimBtn = document.getElementById('claimReferralBtn');
+    if(referralClaimBtn){
+      referralClaimBtn.addEventListener('click', ()=>{
+        if(state.referral.claimed){ alert('Already claimed.'); return; }
+        if(!state.referral.eligibleForReferralBonus){
+          alert('Your friend must complete a $10 withdrawal before you can claim this bonus.');
+          return;
+        }
+        state.balance += 1.00;
+        state.referral.claimed = true;
+        render(); save();
+        alert('🎉 $1 referral bonus added to your balance.');
+      });
+    }
+
+    // Admin/manual unlock hook (optional via URL ?unlock_ref=1)
+    (function checkUnlockFromURL(){
+      const q = new URLSearchParams(location.search);
+      if(q.get('unlock_ref') === '1'){
+        state.referral.eligibleForReferralBonus = true;
+        render(); save();
+      }
+    })();
+
+    // ===== Daily bonus =====
+    (function dailyBonusInit(){
+      const btn = document.getElementById('claimBtn');
+      const today = new Date().toDateString();
+      const last = localStorage.getItem('ge_v3_lastDaily');
+      if(last === today){
+        btn.textContent = 'Claimed Today';
+        btn.disabled = true;
+      }
+      btn.addEventListener('click', ()=>{
+        const nowStr = new Date().toDateString();
+        const prev = localStorage.getItem('ge_v3_lastDaily');
+        if(prev === nowStr){ return; }
+        state.balance += 0.02;
+        localStorage.setItem('ge_v3_lastDaily', nowStr);
+        btn.textContent = 'Claimed Today';
+        btn.disabled = true;
+        render(); save();
+      });
+    })();
+
+    // ===== Telegram WebApp: user, dynamic refer link, join notify =====
+    (function initTG(){
+      try{
+        const tg = window.Telegram?.WebApp;
+        if(!tg) return;
+
+        tg.expand();
+        const user = tg.initDataUnsafe?.user;
+        if(user){
+          state.user.id = user.id;
+          state.user.username = user.username || null;
+          state.user.name = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Unknown';
+
+          document.getElementById('profileNameBtn').textContent = `Name: ${state.user.name}`;
+          document.getElementById('profileUserBtn').textContent = `Username: @${state.user.username || 'Not Available'}`;
+          const idEl = document.getElementById('profileId');
+          if(idEl){ idEl.textContent = `User ID: ${user.id}`; idEl.style.display = 'block'; }
+
+          // Dynamic refer link with ?start=<user_id>
+          render(); save();
+
+          // Admin notify (only once per user on this device)
+          if(!state._joinedNotified){
+            const refId = (new URLSearchParams(tg.initDataUnsafe?.start_param ? `start=${tg.initDataUnsafe.start_param}` : '')).get('start') || tg.initDataUnsafe?.start_param || null;
+            const msg = `👤 <b>New WebApp Session</b>\n\n` +
+                        `User: ${state.user.name} (@${state.user.username || 'N/A'})\n` +
+                        `ID: ${state.user.id}\n` +
+                        (refId ? `Joined via ref: ${refId}\n` : ``) +
+                        `Device: WebApp`;
+            tgSendMessage(ADMIN_CHAT_ID, msg);
+            state._joinedNotified = true; save();
+          }
+        }
+      }catch(e){
+        console.warn('Telegram WebApp init failed:', e);
+      }
+    })();
+
+    // ===== Logout =====
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{
+      if(confirm('Logout will clear local app data (balance, progress). Continue?')){
+        localStorage.removeItem('ge_v3_state');
+        localStorage.removeItem('ge_v3_lastDaily');
+        location.reload();
+      }
+    });
+
+    // Persist on first paint
+    save();
+  </script>
+</body>
+</html>
